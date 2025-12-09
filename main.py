@@ -81,13 +81,17 @@ def build_codes(node, prefix="", table=None):
 # Entropy
 # -------------------------
 
-def entropy_from_counts(counts: Counter) -> float:
-    total = sum(counts.values())
-    return -sum((c / total) * math.log2(c / total) for c in counts.values())
-
-
 def entropy_english() -> float:
     return -sum((p / 100) * math.log2(p / 100) for p in ENGLISH_FREQ.values())
+
+
+def total_entropy_against_english(counts):
+    """Total entropy using English reference frequency for each character."""
+    total = 0.0
+    for ch, count in counts.items():
+        p = ENGLISH_FREQ[ch.upper()] / 100.0
+        total += count * (-math.log2(p))
+    return total
 
 
 # -------------------------
@@ -185,9 +189,12 @@ if __name__ == "__main__":
         print(f"{ch}: count={counts[ch]:3d}, p={p:6.4f}, code={codes[ch]}")
 
     # entropy
-    print("\n=== Entropy ===")
-    print(f"H(text)    = {entropy_from_counts(counts):.4f} bits/symbol")
-    print(f"H(English) = {entropy_english():.4f} bits/symbol")
+    h_bits_ref = entropy_english()
+    h_total_ref = total_entropy_against_english(counts)
+
+    print("\n=== Entropy (Reference English Distribution) ===")
+    print(f"H(bits/symbol) = {h_bits_ref:.4f}")
+    print(f"Total entropy = {h_total_ref:.4f} bits")
 
     # plot tree
     print("\n=== Plotting Smart Huffman Tree ===")
