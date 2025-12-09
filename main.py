@@ -81,6 +81,10 @@ def build_codes(node, prefix="", table=None):
 # Entropy
 # -------------------------
 
+def entropy_from_counts(counts: Counter) -> float:
+    total = sum(counts.values())
+    return -sum((c / total) * math.log2(c / total) for c in counts.values())
+
 def entropy_english() -> float:
     return -sum((p / 100) * math.log2(p / 100) for p in ENGLISH_FREQ.values())
 
@@ -193,7 +197,8 @@ if __name__ == "__main__":
     h_total_ref = total_entropy_against_english(counts)
 
     print("\n=== Entropy (Reference English Distribution) ===")
-    print(f"H(bits/symbol) = {h_bits_ref:.4f}")
+    print(f"H(text)    = {entropy_from_counts(counts):.4f} bits/symbol")
+    print(f"H(english) = {h_bits_ref:.4f} bits/symbol")
     print(f"Total entropy = {h_total_ref:.4f} bits")
 
     # plot tree
